@@ -15,7 +15,7 @@ phone. **Install on iPhone:** open the URL in Safari, Share, *Add to Home Screen
 | file | what it is |
 | --- | --- |
 | `index.html` | the whole app (same reader as the Kant one, with its own storage) |
-| `book.json` | the reader, pre-parsed (174289 German words, build 20261215-0730) |
+| `book.json` | the reader, pre-parsed (174289 German words, build 20261215-1215) |
 | `dict.json`, `forms.json` | the tap dictionary and the map from inflected forms to headwords |
 | `sw.js` | caches everything for offline use |
 | `manifest.webmanifest` | makes it installable |

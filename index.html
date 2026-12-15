@@ -105,6 +105,10 @@ body.noalt .alt{display:none}
 .plain{font-family:var(--ui);font-weight:300;font-size:calc(var(--sz)*.82);line-height:1.6;margin:0 0 1.1em}
 .vor{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);padding:.3rem 0 1.1rem}
 .warm .en{margin-top:.3em}
+.pen{padding:.4rem 0 calc(var(--sz)*2.2)}
+.pen .penl{font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:.5rem}
+.pen .en{margin:0}
+.pen .en::before{display:none}
 
 /* section openings: poster scale, asymmetric */
 .sec{padding:24vh 0 3.2rem;position:relative}
@@ -233,7 +237,7 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var feed=$("#reading"), whereEl=$("#where"), hdr=$("#hdr");
-var BUILD="20261215-0730";
+var BUILD="20261215-1215"; var RESTART=1168;
 
 /* ---------- storage ---------- */
 function db(){return new Promise(function(res,rej){
@@ -254,7 +258,7 @@ function pref(k,v){k="hegel:"+k;try{ if(v===undefined) return localStorage.getIt
 
 /* ---------- settings ---------- */
 var DEF={len:10, marks:"end", sz:20, lh:1.55, ml:null, mr:null, face:"garamond",
-         alt:true, rule:true, info:false, theme:"night", shape:true, notes:true};
+         alt:true, rule:true, info:false, theme:"night", shape:true, notes:true, en:"para"};
 var S=(function(){ try{ var o=JSON.parse(pref("set")||"{}"); var s={};
   for(var k in DEF) s[k]=(k in o)?o[k]:DEF[k]; return s }catch(e){ return JSON.parse(JSON.stringify(DEF)) } })();
 if(pref("set")===null && pref("sz")!==null){ S.sz=[17,20,23][+pref("sz")]||20 }  /* old Aa setting */
@@ -471,7 +475,9 @@ function buildView(){
         var d=Math.abs(acc-st.min/2); if(d<best){best=d;half=k+1} }
     }
     VIEW.push({k:"sit",s:si});
-    seen={}; var ln=0;
+    seen={}; var ln=0, pend=[];
+    var flat=[]; st.blocks.forEach(function(b){ b.cards.forEach(function(i){ flat.push(i) }) });
+    function flush(){ if(pend.length){ VIEW.push({k:"pen",list:pend,s:si,sec:VIEW[VIEW.length-1].sec}); pend=[] } }
     st.blocks.forEach(function(b,bi){
       if(b.sec!==prevSec){ VIEW.push({k:"sec",sec:b.sec}); prevSec=b.sec }
       if(bi===half) VIEW.push({k:"half",s:si,min:Math.round(st.blocks.slice(0,bi).reduce(function(a,x){return a+x.min},0))});
@@ -486,8 +492,12 @@ function buildView(){
         C2V[i]=VIEW.length;
         CINFO[i]={s:si,ln:ln,g:LINES,sec:b.sec,terms:terms};
         VIEW.push({k:"c",i:i,s:si,sec:b.sec,rate:b.rate});
+        if(c.en&&(c.t==="closer"||c.t==="unit")&&S.en!=="off") pend.push(i);
+        if(S.en==="para"){ var fi=flat.indexOf(i), nx=flat[fi+1];
+          if(nx===undefined||(cards[nx].p!==undefined&&cards[nx].p!==c.p)||cards[nx].t==="warmhead") flush() }
       });
     });
+    flush();
     if(S.marks!=="none") VIEW.push({k:"end",s:si});
   });
 }
@@ -540,6 +550,12 @@ function entryEl(v){
       '<button class="pill'+(done?" done":"")+'" data-done="1">'+(done?"Read today · day "+n:"Mark today read")+"</button>";
     return d;
   }
+  if(e.k==="pen"){
+    d.className="x pen "+accOf(e.sec);
+    d.innerHTML='<div class="penl">'+(S.en==="sitting"?"English · this sitting":"English · this paragraph")+"</div>"+
+      '<p class="en">'+e.list.map(function(i){ return enHTML(BOOK.cards[i].en,(CINFO[i]||{}).terms) }).join(" ")+"</p>";
+    return d;
+  }
   /* a card */
   var i=e.i, c=BOOK.cards[i], info=CINFO[i];
   d.className="x c u "+accOf(e.sec); d.dataset.i=i;
@@ -553,8 +569,7 @@ function entryEl(v){
     return d;
   }
   if(c.t==="closer"){
-    d.innerHTML='<p class="en">'+enHTML(c.en,info.terms)+"</p>"+
-      '<span class="again">now the German again</span>'+
+    d.innerHTML='<span class="again">the whole sentence</span>'+
       '<p class="de">'+(S.shape?deLines(c,true):c.lines.map(words).join(" "))+"</p>"+
       '<div class="acts"><button data-a="say">Hear</button><button class="mk'+(marks[i]?" on":"")+'" data-a="mark">'+(marks[i]?"Saved":"Save")+"</button></div>";
     return d;
@@ -563,8 +578,7 @@ function entryEl(v){
   if(c.gl&&c.gl.length) h+='<p class="gl">'+c.gl.map(function(g){
     return "<i>"+esc(g.w)+"</i> "+esc(g.g)}).join('<span class="sep">·</span>')+"</p>";
   if(c.il) h+='<p class="il" hidden>'+esc(c.il)+"</p>";
-  if(c.en) h+='<p class="en" hidden>'+enHTML(c.en,info.terms)+"</p>";
-  h+='<div class="acts">'+(c.en?'<button data-a="en">English</button>':"")+
+  h+='<div class="acts">'+
      (c.il?'<button data-a="il">Word for word</button>':"")+
      '<button data-a="say">Hear</button><button class="mk'+(marks[i]?" on":"")+'" data-a="mark">'+(marks[i]?"Saved":"Save")+"</button>"+
      '<button data-a="copy">Copy</button></div>';
@@ -599,7 +613,7 @@ function render(startV,scrollToV){
 /* open at a card: show its sitting's start if you are near it, otherwise the card itself */
 function openAt(i){
   var v=C2V[i]; if(v===undefined){ v=0 }
-  var s=v; while(s>0&&VIEW[s-1].k!=="c"&&VIEW[s-1].k!=="end") s--;
+  var s=v; while(s>0&&VIEW[s-1].k!=="c"&&VIEW[s-1].k!=="end"&&VIEW[s-1].k!=="pen") s--;
   var info=CINFO[i];
   if(info&&info.ln<=1) render(s); else render(Math.max(0,s-0),v);
 }
@@ -721,6 +735,7 @@ function openSheet(){
   var ml=S.ml===null?autoMargin():S.ml, mr=S.mr===null?autoMargin():S.mr;
   sheet.innerHTML='<h4>Reading <button id="closeS">Done</button></h4>'+
    '<div class="opt"><span>Length of a sitting</span>'+seg("len",[[5,"5"],[10,"10"],[15,"15"],[20,"20"],[30,"30"],[45,"45"],[60,"60"],[0,"∞"]])+"</div>"+
+   '<div class="opt"><span>English</span>'+seg("en",[["para","After each paragraph"],["sitting","At the end of the sitting"],["off","None"]])+"</div>"+
    '<div class="opt"><span>Markers</span>'+seg("marks",[["half","End and halfway"],["end","End only"],["none","None — just read on"]])+"</div>"+
    '<div class="opt"><span>Text size</span>'+rng("sz",14,30,1,S.sz,"px")+"<span>Line spacing</span>"+rng("lh",1.25,2.1,.05,S.lh,"")+"</div>"+
    '<div class="opt"><span>Margins — left and right, set separately</span>'+
@@ -752,7 +767,7 @@ sheet.addEventListener("click",function(e){
       saveS(); applyStyle(); openSheet(); return }
     var k=sg.dataset.k, val=b.dataset.val; S[k]=(k==="len")?+val:val; saveS();
     $$("button",sg).forEach(function(x){x.classList.toggle("on",x===b)});
-    applyStyle(); if(k==="len"||k==="marks") relayout(); return }
+    applyStyle(); if(k==="len"||k==="marks"||k==="en") relayout(); return }
   var s2=e.target.closest(".sw");
   if(s2){ var key=s2.dataset.sw; S[key]=!S[key]; saveS(); s2.classList.toggle("on",S[key]); applyStyle(); mark();
     if(key==="shape"&&BOOK&&tab==="reading") openAt(at) }
@@ -772,6 +787,8 @@ function show(book,pos){
   buildView();
   at=(pos&&BOOK.cards[pos])?pos:firstContent();
   if(C2V[at]===undefined){ var j=at; while(j<BOOK.cards.length&&C2V[j]===undefined) j++; at=j<BOOK.cards.length?j:firstContent() }
+  if(pref("jump-hk1")===null&&BOOK.cards[RESTART]&&C2V[RESTART]!==undefined){ pref("jump-hk1","1"); at=RESTART;
+    setTimeout(function(){ note("Back to where you left off in Lordship and Bondage") },400) }
   var h=hashStart(); if(h!==null){ render(h); return }
   openAt(at);
 }
