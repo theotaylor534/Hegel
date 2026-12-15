@@ -2,8 +2,8 @@
    on the first open after it is uploaded. Everything else (book, dictionary, fonts)
    runs from the cache; the page asks for them by build number, so a new build
    fetches them once. Only this app's own old caches are cleared. */
-var V="lesefeed-hegel-20261215-1530";
-var B="20261215-1530";
+var V="lesefeed-hegel-20261215-1915";
+var B="20261215-1915";
 var SHELL=["./","index.html","book.json.gz?v="+B,"dict.json?v="+B,"forms.json?v="+B,
            "manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 self.addEventListener("install",function(e){

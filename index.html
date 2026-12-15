@@ -175,7 +175,9 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 .pop b{font-family:var(--de);font-size:1.1rem;font-weight:500}
 .pop span{font-size:.86rem;min-width:0}
 .pop .none{font-style:italic;opacity:.7}
-.pop .say{margin-left:auto;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bg);opacity:.7}
+.pop .say{margin-left:auto;flex:none;align-self:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center}
+.pop .say svg{width:.85rem;height:.85rem;display:block}
+.pop .say:active{background:var(--red)}
 .note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1.6rem + env(safe-area-inset-bottom,0px));z-index:80;
   background:var(--ink);color:var(--bg);font-size:.78rem;padding:.65rem 1rem;max-width:calc(100vw - 2rem);transition:opacity .5s;
   box-shadow:5px 5px 0 var(--blue)}
@@ -238,7 +240,7 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var feed=$("#reading"), whereEl=$("#where"), hdr=$("#hdr");
-var BUILD="20261215-1530"; var RESTART=1168;
+var BUILD="20261215-1915"; var RESTART=1168;
 
 /* ---------- storage ---------- */
 function db(){return new Promise(function(res,rej){
@@ -323,7 +325,7 @@ function showWord(el){
   var raw=el.textContent, g=lookupWord(raw);
   pop=document.createElement("div"); pop.className="pop";
   pop.innerHTML="<b>"+esc(raw)+"</b>"+(g?"<span>"+esc(g)+"</span>":'<span class="none">not in the dictionary</span>')+
-    '<button class="say">hear</button>';
+    '<button class="say" aria-label="Hear"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
   document.body.appendChild(pop);
   var r=el.getBoundingClientRect();
   var x=Math.min(Math.max(8,r.left+r.width/2-pop.offsetWidth/2),innerWidth-pop.offsetWidth-12);
