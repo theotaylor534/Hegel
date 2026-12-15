@@ -237,7 +237,7 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var feed=$("#reading"), whereEl=$("#where"), hdr=$("#hdr");
-var BUILD="20261215-1215"; var RESTART=1168;
+var BUILD="20261215-1330"; var RESTART=1168;
 
 /* ---------- storage ---------- */
 function db(){return new Promise(function(res,rej){
@@ -407,12 +407,33 @@ var TERMS=[
  {de:/Dienst/, en:/\bservice\b/i, alt:"Dienst: service · servitude"},
  {de:/(?:^|[^n])[Ee]rkenn/, en:/\b(?:knowing|cognition)\b/i, alt:"Erkennen: knowing · cognition"}
 ];
-function enHTML(text,terms){
+var BTERMS=[
+ {de:/aufheb|aufgehob|Aufheb|aufzuheb|hebt\b.*\bauf\b|heben\b.*\bauf\b/, en:/\b(?:supersed\w*|cancel\w*|sublat\w*|annul\w*|abolish\w*|transcend\w*)/i, alt:"aufheben: cancel · preserve · lift up. Baillie's word gives only the cancelling"},
+ {de:/Begriff/, en:/\b(?:notions?|conceptions?)\b/i, alt:"Begriff: concept. Baillie's ‘notion’ is the old rendering"},
+ {de:/\bGeist/, en:/\b(?:mind|spirit)\b/i, alt:"Geist: spirit · mind. Baillie mostly ‘mind’"},
+ {de:/Sache selbst/, en:/\b(?:real fact|fact itself|fact)\b/i, alt:"die Sache selbst: the matter itself · what really matters. Baillie's ‘real fact’ misleads"},
+ {de:/Bewegung/, en:/\bprocess(?:es)?\b/i, alt:"Bewegung: movement. Baillie's ‘process’ loses the sense of motion"},
+ {de:/[Ww]irklich/, en:/\breal(?:ity|ities|ly)?\b/i, alt:"Wirklichkeit: actuality. Baillie's ‘reality’ blurs it with Realität"},
+ {de:/[Ee]inzeln/, en:/\bparticular(?:ity)?\b/i, alt:"das Einzelne: the singular. ‘Particular’ is das Besondere, a different term"},
+ {de:/an sich|An-sich|Ansich/, en:/\b(?:implicit(?:ly)?|inherent(?:ly)?|in itself)\b/i, alt:"an sich: in itself · implicitly"},
+ {de:/für sich|Für-sich|Fürsich/, en:/\b(?:explicit(?:ly)?|for itself|self-existen\w*|for its own sake)\b/i, alt:"für sich: for itself · explicitly. Baillie also ‘self-existence’"},
+ {de:/Wesen/, en:/\bessen(?:ce|tial reality|tial being|tial nature)\b/i, alt:"Wesen: essence · being"},
+ {de:/Dasein/, en:/\b(?:determinate )?existence\b/i, alt:"Dasein: determinate being · being-there"},
+ {de:/Gestalt/, en:/\b(?:shapes?|forms?|modes?)\b/i, alt:"Gestalt: shape · figure. One of the book's stages"},
+ {de:/Bestimmtheit/, en:/\bdeterminate(?:ness| characteristic| character)\b/i, alt:"Bestimmtheit: determinacy · definiteness"},
+ {de:/Vorstellung/, en:/\b(?:ideas?|imagination|pictorial\s+\w+|representations?)\b/i, alt:"Vorstellung: representation · picture-thinking"},
+ {de:/Schluß/, en:/\b(?:syllogis\w*|inference)\b/i, alt:"Schluß: syllogism · a closing-together of extremes through a middle"},
+ {de:/Moment/, en:/\bmoments?\b/i, alt:"Moment: aspect · element. Not an instant"},
+ {de:/[Uu]nmittelbar/, en:/\bimmedia(?:te|tely|cy)\b/i, alt:"unmittelbar: immediate · un-mediated"},
+ {de:/[Ss]elbstst?ändig/, en:/\bindependen(?:t|ce)\b/i, alt:"selbständig: independent · self-standing"}
+];
+function enHTML(text,terms,table){
+  table=table||TERMS;
   var h=esc(text);
   (terms||[]).forEach(function(t){
-    var m=TERMS[t].en.exec(h); if(!m) return;
+    var m=table[t].en.exec(h); if(!m) return;
     var at=m.index+m[0].length;
-    h=h.slice(0,at)+' <span class="alt">['+esc(TERMS[t].alt)+"]</span>"+h.slice(at);
+    h=h.slice(0,at)+' <span class="alt">['+esc(table[t].alt)+"]</span>"+h.slice(at);
   });
   return h;
 }
@@ -477,7 +498,8 @@ function buildView(){
     VIEW.push({k:"sit",s:si});
     seen={}; var ln=0, pend=[];
     var flat=[]; st.blocks.forEach(function(b){ b.cards.forEach(function(i){ flat.push(i) }) });
-    function flush(){ if(pend.length){ VIEW.push({k:"pen",list:pend,s:si,sec:VIEW[VIEW.length-1].sec}); pend=[] } }
+    var bseen={}, pde="";
+    function flush(){ if(pend.length){ VIEW.push({k:"pen",list:pend,s:si,sec:VIEW[VIEW.length-1].sec}); pend=[] } pde="" }
     st.blocks.forEach(function(b,bi){
       if(b.sec!==prevSec){ VIEW.push({k:"sec",sec:b.sec}); prevSec=b.sec }
       if(bi===half) VIEW.push({k:"half",s:si,min:Math.round(st.blocks.slice(0,bi).reduce(function(a,x){return a+x.min},0))});
@@ -492,7 +514,11 @@ function buildView(){
         C2V[i]=VIEW.length;
         CINFO[i]={s:si,ln:ln,g:LINES,sec:b.sec,terms:terms};
         VIEW.push({k:"c",i:i,s:si,sec:b.sec,rate:b.rate});
+        if(c.t==="unit"||c.t==="closer") pde+=" "+plainL(c);
         if(c.en&&(c.t==="closer"||c.t==="unit")&&S.en!=="off") pend.push(i);
+        if(c.be&&S.en!=="off"){ var bt=[];
+          BTERMS.forEach(function(T,ti){ if(bt.length<3&&!bseen[ti]&&T.de.test(pde)&&T.en.test(c.be)){ bt.push(ti); bseen[ti]=1 } });
+          CINFO[i].bterms=bt; pend.push(i) }
         if(S.en==="para"){ var fi=flat.indexOf(i), nx=flat[fi+1];
           if(nx===undefined||(cards[nx].p!==undefined&&cards[nx].p!==c.p)||cards[nx].t==="warmhead") flush() }
       });
@@ -552,8 +578,9 @@ function entryEl(v){
   }
   if(e.k==="pen"){
     d.className="x pen "+accOf(e.sec);
-    d.innerHTML='<div class="penl">'+(S.en==="sitting"?"English · this sitting":"English · this paragraph")+"</div>"+
-      '<p class="en">'+e.list.map(function(i){ return enHTML(BOOK.cards[i].en,(CINFO[i]||{}).terms) }).join(" ")+"</p>";
+    d.innerHTML='<div class="penl">'+(S.en==="sitting"?"English · this sitting":"English")+(BOOK.cards[e.list[e.list.length-1]].be?" · Baillie, 1910":"")+"</div>"+
+      '<p class="en">'+e.list.map(function(i){ var c=BOOK.cards[i];
+        return c.be?enHTML(c.be,(CINFO[i]||{}).bterms,BTERMS):enHTML(c.en,(CINFO[i]||{}).terms) }).join(" ")+"</p>";
     return d;
   }
   /* a card */
