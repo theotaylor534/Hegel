@@ -94,6 +94,7 @@ body.nonotes .mnote{display:none}
   font-size:.56rem;letter-spacing:.18em;color:var(--blue)}
 body.tight .en::before{position:static;margin:0 .6em 0 0;vertical-align:.12em}
 .alt{font-style:italic;color:var(--alt);font-size:.86em;font-weight:400}
+.alt.sh{font-size:.78em;opacity:.85}
 body.noalt .alt{display:none}
 .again{display:block;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:1.1em 0 .25em}
 .acts{display:flex;flex-wrap:wrap;gap:.2rem 1.15rem;margin:.55em 0 0;font-size:.6rem;letter-spacing:.17em;text-transform:uppercase}
@@ -237,7 +238,7 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var feed=$("#reading"), whereEl=$("#where"), hdr=$("#hdr");
-var BUILD="20261215-1330"; var RESTART=1168;
+var BUILD="20261215-1530"; var RESTART=1168;
 
 /* ---------- storage ---------- */
 function db(){return new Promise(function(res,rej){
@@ -408,25 +409,39 @@ var TERMS=[
  {de:/(?:^|[^n])[Ee]rkenn/, en:/\b(?:knowing|cognition)\b/i, alt:"Erkennen: knowing · cognition"}
 ];
 var BTERMS=[
- {de:/aufheb|aufgehob|Aufheb|aufzuheb|hebt\b.*\bauf\b|heben\b.*\bauf\b/, en:/\b(?:supersed\w*|cancel\w*|sublat\w*|annul\w*|abolish\w*|transcend\w*)/i, alt:"aufheben: cancel · preserve · lift up. Baillie's word gives only the cancelling"},
- {de:/Begriff/, en:/\b(?:notions?|conceptions?)\b/i, alt:"Begriff: concept. Baillie's ‘notion’ is the old rendering"},
- {de:/\bGeist/, en:/\b(?:mind|spirit)\b/i, alt:"Geist: spirit · mind. Baillie mostly ‘mind’"},
- {de:/Sache selbst/, en:/\b(?:real fact|fact itself|fact)\b/i, alt:"die Sache selbst: the matter itself · what really matters. Baillie's ‘real fact’ misleads"},
- {de:/Bewegung/, en:/\bprocess(?:es)?\b/i, alt:"Bewegung: movement. Baillie's ‘process’ loses the sense of motion"},
- {de:/[Ww]irklich/, en:/\breal(?:ity|ities|ly)?\b/i, alt:"Wirklichkeit: actuality. Baillie's ‘reality’ blurs it with Realität"},
- {de:/[Ee]inzeln/, en:/\bparticular(?:ity)?\b/i, alt:"das Einzelne: the singular. ‘Particular’ is das Besondere, a different term"},
- {de:/an sich|An-sich|Ansich/, en:/\b(?:implicit(?:ly)?|inherent(?:ly)?|in itself)\b/i, alt:"an sich: in itself · implicitly"},
- {de:/für sich|Für-sich|Fürsich/, en:/\b(?:explicit(?:ly)?|for itself|self-existen\w*|for its own sake)\b/i, alt:"für sich: for itself · explicitly. Baillie also ‘self-existence’"},
- {de:/Wesen/, en:/\bessen(?:ce|tial reality|tial being|tial nature)\b/i, alt:"Wesen: essence · being"},
- {de:/Dasein/, en:/\b(?:determinate )?existence\b/i, alt:"Dasein: determinate being · being-there"},
- {de:/Gestalt/, en:/\b(?:shapes?|forms?|modes?)\b/i, alt:"Gestalt: shape · figure. One of the book's stages"},
- {de:/Bestimmtheit/, en:/\bdeterminate(?:ness| characteristic| character)\b/i, alt:"Bestimmtheit: determinacy · definiteness"},
- {de:/Vorstellung/, en:/\b(?:ideas?|imagination|pictorial\s+\w+|representations?)\b/i, alt:"Vorstellung: representation · picture-thinking"},
- {de:/Schluß/, en:/\b(?:syllogis\w*|inference)\b/i, alt:"Schluß: syllogism · a closing-together of extremes through a middle"},
- {de:/Moment/, en:/\bmoments?\b/i, alt:"Moment: aspect · element. Not an instant"},
- {de:/[Uu]nmittelbar/, en:/\bimmedia(?:te|tely|cy)\b/i, alt:"unmittelbar: immediate · un-mediated"},
- {de:/[Ss]elbstst?ändig/, en:/\bindependen(?:t|ce)\b/i, alt:"selbständig: independent · self-standing"}
+ {de:/aufheb|aufgehob|aufzuheb|hebt\b.*\bauf\b|heben\b.*\bauf\b|höben\b.*\bauf\b/i, en:/\b(?:supersed\w*|cancel\w*|annul\w*|abolish\w*|transcend\w*)/gi,
+  alt:"aufheben: cancel · preserve · lift up. Baillie's word gives only the cancelling", sh:"aufheben · cancel/preserve/lift"},
+ {de:/Begriff/, en:/\b(?:notions?|conceptions?)\b/gi, alt:"Begriff: concept. Baillie's ‘notion’ is the older rendering", sh:"Begriff · concept"},
+ {de:/\bGeist/, en:/(?<!\b(?:in|to) )\bminds?\b/gi, alt:"Geist: spirit. Baillie's ‘mind’ loses the word's religious and historical range", sh:"Geist · spirit"},
+ {de:/Sache selbst/, en:/\b(?:real fact|fact itself)\b|“fact”/gi, alt:"die Sache selbst: the matter itself · what really matters. Baillie's ‘real fact’ misleads", sh:"Sache selbst · the matter itself"},
+ {de:/Bewegung/, not:/Proze/, en:/\bprocess(?:es)?\b/gi, alt:"usually Bewegung: movement. Baillie's ‘process’ loses the sense of motion (he also uses it for Prozeß)", sh:"usually Bewegung · movement"},
+ {de:/[Ww]irklich/, not:/Realität|reell/, en:/\brealit(?:y|ies)\b/gi, alt:"usually Wirklichkeit: actuality. ‘Reality’ is properly Hegel's other word, Realität", sh:"usually Wirklichkeit · actuality"},
+ {de:/[Ee]inzeln/, not:/[Bb]esonder/, en:/\bparticular(?:ity)?\b/gi, alt:"usually das Einzelne: the singular. ‘Particular’ is properly a different term, das Besondere", sh:"usually Einzelnes · singular"},
+ {de:/an sich|An-sich|Ansich/, en:/\b(?:implicit(?:ly)?|inherent(?:ly)?)\b/gi, alt:"usually an sich: in itself. Baillie varies it as ‘implicit’ and ‘inherent’", sh:"usually an sich · in itself"},
+ {de:/für sich|Für-sich|Fürsich/, en:/\b(?:explicit(?:ly)?|self-existen\w*)\b/gi, alt:"usually für sich: for itself. ‘Self-existence’ is his word for Fürsichsein, being-for-itself", sh:"usually für sich · for itself"},
+ {de:/Wesen/, en:/\bessential (?:reality|being|nature)\b/gi, alt:"Wesen: essence. Baillie pads it out to ‘essential reality’", sh:"usually Wesen · essence"},
+ {de:/Gestalt/, en:/\b(?:modes?|types?|attitudes?) of (?:self-)?consciousness\b/gi, alt:"Gestalt: shape · figure. A ‘shape of consciousness’ is one of the book's stations", sh:"Gestalt · shape"},
+ {de:/Vorstellung|vorgestellt|vorstell/, en:/\b(?:pictorial (?:thinking|thought|ideas?)|imaginative (?:thinking|ideas?)|figurative thinking)\b/gi, alt:"Vorstellung: representation · picture-thinking", sh:"Vorstellung · representation"},
+ {de:/Bestimmtheit/, en:/\b(?:determinate characteristics?|determinate character|specific character)\b/gi, alt:"Bestimmtheit: determinacy · definiteness", sh:"Bestimmtheit · determinacy"},
+ {de:/Schluß|zusammengeschlossen/, en:/\b(?:syllogis\w*|inferential\w*)\b/gi, alt:"Schluß: syllogism · a closing-together of two extremes through a middle", sh:"Schluß · syllogism"}
 ];
+function benHTML(text,de,seen){
+  var marks=[];
+  BTERMS.forEach(function(T,ti){
+    if(!T.de.test(de)||(T.not&&T.not.test(de))) return;
+    T.en.lastIndex=0; var m;
+    while((m=T.en.exec(text))){ marks.push({at:m.index,end:m.index+m[0].length,ti:ti}); if(!m[0].length) T.en.lastIndex++ }
+  });
+  marks.sort(function(a,b){return a.at-b.at});
+  var h="",pos=0,lastEnd=-1;
+  marks.forEach(function(k){
+    if(k.at<lastEnd) return;
+    var T=BTERMS[k.ti], full=!seen[k.ti]; seen[k.ti]=1;
+    h+=esc(text.slice(pos,k.end))+' <span class="alt'+(full?"":" sh")+'">['+esc(full?T.alt:T.sh)+"]</span>";
+    pos=k.end; lastEnd=k.end;
+  });
+  return h+esc(text.slice(pos));
+}
 function enHTML(text,terms,table){
   table=table||TERMS;
   var h=esc(text);
@@ -439,7 +454,7 @@ function enHTML(text,terms,table){
 }
 
 /* ---------- the book, re-cut into sittings of whatever length you choose ---------- */
-var BOOK=null, VIEW=[], SECS=[], SITS=[], C2V={}, CINFO={}, LINES=0;
+var SEEN={}; var BOOK=null, VIEW=[], SECS=[], SITS=[], C2V={}, CINFO={}, LINES=0;
 var at=0, headV=0, tailV=0, marks={}, tab="reading", CHUNK=40;
 
 function secParts(title,en){
@@ -449,8 +464,10 @@ function secParts(title,en){
   if(num==="I"&&!m) lvl=1;
   return {num:num, title:rest, en:String(en||"").replace(/^([IVX]+|[A-Ca-c])\.\s*/,""), lvl:lvl};
 }
+var PDE={};
 function buildView(){
-  var cards=BOOK.cards; SECS=[]; var blocks=[], rate=25, last=null, cur=null;
+  var cards=BOOK.cards;
+  PDE={}; cards.forEach(function(c){ if((c.t==="unit"||c.t==="closer")&&c.p!==undefined) PDE[c.p]=(PDE[c.p]||"")+" "+plainL(c) }); SECS=[]; var blocks=[], rate=25, last=null, cur=null;
   function close(){ if(cur){ blocks.push(cur); cur=null } }
   for(var i=0;i<cards.length;i++){
     var c=cards[i];
@@ -483,7 +500,7 @@ function buildView(){
   });
   if(s) SITS.push(s);
 
-  VIEW=[]; C2V={}; CINFO={}; LINES=0;
+  VIEW=[]; C2V={}; CINFO={}; LINES=0; SEEN={};
   var prevSec=-1, seen;
   SITS.forEach(function(st,si){
     st.n=si+1; st.lines=0;
@@ -516,9 +533,7 @@ function buildView(){
         VIEW.push({k:"c",i:i,s:si,sec:b.sec,rate:b.rate});
         if(c.t==="unit"||c.t==="closer") pde+=" "+plainL(c);
         if(c.en&&(c.t==="closer"||c.t==="unit")&&S.en!=="off") pend.push(i);
-        if(c.be&&S.en!=="off"){ var bt=[];
-          BTERMS.forEach(function(T,ti){ if(bt.length<3&&!bseen[ti]&&T.de.test(pde)&&T.en.test(c.be)){ bt.push(ti); bseen[ti]=1 } });
-          CINFO[i].bterms=bt; pend.push(i) }
+        if(c.be&&S.en!=="off"){ CINFO[i].pde=PDE[c.p]||pde; pend.push(i) }
         if(S.en==="para"){ var fi=flat.indexOf(i), nx=flat[fi+1];
           if(nx===undefined||(cards[nx].p!==undefined&&cards[nx].p!==c.p)||cards[nx].t==="warmhead") flush() }
       });
@@ -580,7 +595,7 @@ function entryEl(v){
     d.className="x pen "+accOf(e.sec);
     d.innerHTML='<div class="penl">'+(S.en==="sitting"?"English · this sitting":"English")+(BOOK.cards[e.list[e.list.length-1]].be?" · Baillie, 1910":"")+"</div>"+
       '<p class="en">'+e.list.map(function(i){ var c=BOOK.cards[i];
-        return c.be?enHTML(c.be,(CINFO[i]||{}).bterms,BTERMS):enHTML(c.en,(CINFO[i]||{}).terms) }).join(" ")+"</p>";
+        return c.be?benHTML(c.be,(CINFO[i]||{}).pde||"",SEEN[e.s]||(SEEN[e.s]={})):enHTML(c.en,(CINFO[i]||{}).terms) }).join(" ")+"</p>";
     return d;
   }
   /* a card */
@@ -629,7 +644,7 @@ function paint(from,to,prepend){
   }
 }
 function render(startV,scrollToV){
-  feed.innerHTML=""; closePop();
+  feed.innerHTML=""; closePop(); SEEN={};
   headV=Math.max(0,startV); tailV=Math.min(VIEW.length,headV+CHUNK);
   paint(headV,tailV);
   var t=scrollToV!==undefined?feed.querySelector('[data-v="'+scrollToV+'"]'):null;
