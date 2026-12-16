@@ -76,8 +76,7 @@ body.face-fraktur .de{font-size:calc(var(--sz)*1.08);line-height:calc(var(--lh)*
 .de .ln{display:block}
 .de .ln+.ln{padding-left:1.1em}
 .de .ln.sh{padding-left:calc(var(--lv) * 1.7em);margin-top:.12em;position:relative}
-.de .ln.sh[style*="--lv:1"]::before,.de .ln.sh[style*="--lv:2"]::before{content:"";position:absolute;
-  left:calc(var(--lv) * 1.7em - .9em);top:.72em;width:.45em;height:1px;background:var(--faint)}
+
 .de em{font-style:italic}
 body.face-fraktur .de em{font-style:normal;letter-spacing:.12em}
 .mnote{display:flex;gap:.8rem;margin:1.6rem 0 0;max-width:34rem;font-size:calc(var(--sz)*.7);line-height:1.6;color:var(--dim);font-weight:300}
@@ -240,7 +239,7 @@ body.info .sit.flow{height:auto;padding:1rem 0}
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var feed=$("#reading"), whereEl=$("#where"), hdr=$("#hdr");
-var BUILD="20261215-1925"; var RESTART=1168;
+var BUILD="20261216-1905"; var RESTART=1168;
 
 /* ---------- storage ---------- */
 function db(){return new Promise(function(res,rej){
